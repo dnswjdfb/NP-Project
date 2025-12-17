@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> 음악 퀴즈 게임</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>음악 퀴즈 게임</h1>
+
+    <!-- 로그인 -->
+    <div id="auth">
+      <h2>로그인 / 회원가입</h2>
+      <input type="text" id="name" placeholder="아이디 입력"><br>
+      <input type="password" id="pw" placeholder="비밀번호 입력"><br>
+      <button id="loginBtn">로그인</button>
+      <button id="registerBtn">회원가입</button>
+      <p id="authMsg" class="message"></p>
+    </div>
+
+    <!-- 게임 컨테이너 -->
+    <div id="gameContainer" style="display:none;">
+      <!-- 카테고리 선택 -->
+      <div id="category">
+        <h2>카테고리를 선택하세요</h2>
+        <div class="cat-buttons">
+          <button class="catBtn" data-category="k_pop" data-country="KR">K-POP</button>
+          <button class="catBtn" data-category="j_pop" data-country="JP">J-POP</button>
+          <button class="catBtn" data-category="hip_pop" data-country="US">HIPHOP</button>
+          <button class="catBtn" data-category="pop" data-country="US">POP</button>
+        </div>
+      </div>
+
+      <!-- 게임 화면 -->
+      <div id="game" style="display:none;">
+        <h2>문제 <span id="qNum"></span> / 10</h2>
+        <p>점수: <span id="score">0</span></p>
+        <audio id="audio" controls style="width:90%;"></audio>
+        <div id="options"></div>
+        <p id="feedback"></p>
+        <button id="nextBtn" style="display:none;">다음 문제</button>
+      </div>
+
+      <!-- 결과 -->
+      <div id="result" style="display:none;">
+        <h2>게임 종료 </h2>
+        <p>최종 점수: <span id="finalScore"></span>점</p>
+        <button id="viewRank">랭킹 보기</button>
+        <button onclick="location.reload()">처음으로</button>
+      </div>
+
+      <!-- 랭킹 -->
+      <div id="ranking" style="display:none;">
+        <h2> 랭킹</h2>
+        <ul id="rankList"></ul>
+        <button id="backToMenu">뒤로가기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

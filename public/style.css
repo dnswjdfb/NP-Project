@@ -1,0 +1,177 @@
+/* Reset */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  }
+
+body {
+font-family: 'Pretendard', sans-serif;
+background: linear-gradient(135deg, #667eea, #764ba2);
+display: flex;
+justify-content: center;
+align-items: flex-start;
+min-height: 100vh;
+padding: 20px;
+color: #333;
+overflow-x: hidden;
+}
+
+/* 중앙 컨테이너 */
+.container {
+background: rgba(255, 255, 255, 0.95);
+backdrop-filter: blur(15px);
+border-radius: 25px;
+padding: 35px 30px;
+width: 100%;
+max-width: 500px;
+box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+text-align: center;
+animation: fadeIn 0.6s ease-in-out;
+border: 1px solid rgba(255,255,255,0.3);
+}
+
+/* 제목 */
+h1 {
+font-size: 2.4em;
+color: #4a90e2;
+margin-bottom: 20px;
+text-shadow: 0 2px 10px rgba(74,144,226,0.5);
+}
+
+h2 {
+color: #333;
+margin-bottom: 18px;
+}
+
+/* 입력 */
+input {
+width: 80%;
+padding: 14px 12px;
+margin: 10px 0;
+border-radius: 15px;
+border: 1px solid #ccc;
+font-size: 1em;
+transition: 0.3s;
+box-shadow: inset 0 4px 8px rgba(0,0,0,0.05);
+}
+
+input:focus {
+border-color: #4a90e2;
+outline: none;
+box-shadow: 0 0 12px rgba(74,144,226,0.5);
+}
+
+/* 버튼 */
+button {
+margin: 8px 5px;
+padding: 14px 22px;
+border: none;
+border-radius: 15px;
+background: linear-gradient(135deg, #667eea, #764ba2);
+color: #fff;
+font-weight: 700;
+cursor: pointer;
+transition: 0.35s;
+box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+
+button:hover {
+transform: translateY(-3px) scale(1.03);
+box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+
+/* 카테고리 버튼 */
+.cat-buttons {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+margin-top: 20px;
+}
+
+.cat-buttons button {
+width: 45%;
+margin: 6px 2%;
+font-size: 0.95em;
+background: #fff;
+color: #4a90e2;
+font-weight: 600;
+box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+border: 1px solid rgba(74,144,226,0.3);
+}
+
+.cat-buttons button:hover {
+background: linear-gradient(135deg, #667eea, #764ba2);
+color: #fff;
+box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+}
+
+/* 옵션 버튼 */
+#options button {
+display: block;
+width: 90%;
+margin: 10px auto;
+text-align: left;
+font-size: 1em;
+background: #f0f4f8;
+color: #333;
+border-radius: 12px;
+transition: 0.25s;
+}
+
+#options button:hover {
+background: #d9e2f3;
+}
+
+/* 오디오 */
+audio {
+margin: 15px 0;
+width: 90%;
+outline: none;
+border-radius: 10px;
+}
+
+/* 피드백 */
+#feedback {
+font-weight: bold;
+margin-top: 12px;
+font-size: 1.15em;
+}
+
+/* 메시지 */
+.message {
+color: #000;
+margin-top: 6px;
+}
+
+/* 랭킹 리스트 */
+#ranking ul {
+list-style: none;
+padding: 0;
+text-align: left;
+margin-top: 18px;
+}
+
+#ranking li {
+background: #f0f4f8;
+margin: 6px 0;
+padding: 12px 18px;
+border-radius: 12px;
+font-weight: 600;
+box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+/* 애니메이션 */
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(-25px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* 반응형 */
+@media(max-width: 480px){
+.cat-buttons button {
+width: 90%;
+margin: 5px 0;
+}
+}
