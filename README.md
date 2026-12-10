@@ -1,15 +1,30 @@
 # 노티의 음악퀴즈 — 노래 듣고 제목 맞히기
 
 장르(K-POP · J-POP · HIPHOP · POP)를 고르고 30초 미리듣기를 들은 뒤 4개의 보기 중 제목을 맞히는 음악 퀴즈 게임입니다.
-React + Vite 로 리디자인했고, 백엔드(Express + MySQL)는 현재 목업으로 대체되어 있습니다.
+프론트는 React + Vite, 백엔드는 Express + MySQL 입니다. (회원, 장르별 최고 점수, 랭킹, 플레이 기록을 DB 에 저장)
 
 ## 실행
 
+MySQL 8 이 켜져 있어야 합니다.
+
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build
+cp server/.env.example server/.env   # DB 계정, SESSION_SECRET 입력
+npm run server   # API 서버 http://localhost:3000 (DB·테이블이 없으면 자동 생성)
+npm run dev      # 화면 http://localhost:5173 (/api 는 3000 번 서버로 프록시)
 ```
+
+배포할 때는 `npm run build` 후 `npm run server` 하나만 띄우면 서버가 `dist/` 화면까지 같이 제공합니다.
+
+### 환경변수 (`server/.env`)
+
+| 이름 | 기본값 | 설명 |
+|---|---|---|
+| `PORT` | 3000 | API 서버 포트 |
+| `DB_HOST` / `DB_PORT` | localhost / 3306 | MySQL 주소 |
+| `DB_USER` / `DB_PASSWORD` | root / (없음) | MySQL 계정 |
+| `DB_NAME` | music_quiz | 사용할 DB. 없으면 만듭니다 |
+| `SESSION_SECRET` | (임시 키) | 로그인 세션 서명 키. 비우면 재시작 때 로그인이 풀립니다 |
 
 ## 마스코트 '노티'
 
@@ -52,13 +67,19 @@ npm run build
 ## 구조
 
 ```
+server/
+  index.js       # Express API (인증, 점수, 랭킹, 플레이 기록, 통계) + 빌드된 화면 제공
+  db.js          # MySQL 연결 풀, 시작 시 DB·테이블 생성
+  schema.sql     # musictable(기존) + play_history(추가)
+  env.js         # server/.env 로드
 src/
   api/
-    auth.js      # /register, /login, /logout (목업)
-    scores.js    # /save-score, /ranking (목업)
-    history.js   # 플레이 기록 저장, 내 기록 통계 (목업)
+    client.js    # fetch 공통 처리 (에러 메시지)
+    auth.js      # /api/register, /api/login, /api/logout, /api/me
+    scores.js    # /api/save-score, /api/my-scores, /api/ranking
+    history.js   # /api/history, /api/stats
     quiz.js      # 문제 생성
-    storage.js   # localStorage 를 DB 테이블처럼 사용
+    storage.js   # 난이도·효과음 설정만 브라우저에 저장
   data/
     songs.json       # iTunes에서 미리 받아둔 실제 곡 199개 (제목·가수·앨범 커버·미리듣기 URL)
     categories.js    # 장르, 난이도, 힌트, 콤보 점수 규칙
@@ -67,16 +88,28 @@ src/
   components/    # Noti(마스코트), Host(노티+말풍선), Vinyl(턴테이블), 각 화면 컴포넌트
 ```
 
-## 목업 백엔드 → 실제 서버로 전환하기
+## API
 
-`src/api/*.js` 의 함수 이름과 반환 형식은 기존 `server.js` 엔드포인트와 1:1로 맞춰두었습니다.
-각 함수 내부를 `fetch('/login', ...)` 같은 호출로 바꾸면 화면 코드는 수정할 필요가 없습니다.
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| POST | `/api/register` | 회원가입 후 바로 로그인 |
+| POST | `/api/login` / `/api/logout` | 로그인 / 로그아웃 (세션 쿠키) |
+| GET | `/api/me` | 현재 로그인 사용자 |
+| POST | `/api/save-score` | `{category, score}` 장르별 최고 점수만 갱신 → `{isBest, prevBest, best}` |
+| GET | `/api/my-scores` | 내 장르별 최고 점수 |
+| GET | `/api/ranking?category=total\|k_pop\|…` | 상위 10명 |
+| POST | `/api/history` | 한 판 결과 저장 (같은 id 는 한 번만) |
+| GET | `/api/stats` | 내 기록 요약 (정답률, 장르별 기록, 자주 틀린 가수, 최근 8판) |
 
-목업으로 바꾸면서 기존 서버의 다음 문제를 같이 정리했습니다. 실서버로 돌아갈 때도 반영하는 것을 권장합니다.
+## 예전 서버에서 고친 점
 
-- 비밀번호 평문 저장 → 해시 저장 (목업은 SHA-256, 실서버는 bcrypt 권장)
-- `UPDATE musictable SET ${category}=?` 처럼 카테고리를 SQL에 직접 넣던 부분 → 허용된 카테고리만 받도록 검증 (SQL 인젝션 방지)
-- 점수 저장 시 마지막 점수로 덮어쓰던 동작 → 카테고리별 최고 점수만 갱신
+- 비밀번호 평문 저장 → bcrypt 해시. 예전 평문 계정은 로그인할 때 자동으로 해시로 바뀝니다
+- `UPDATE musictable SET ${category}=?` 에 요청값이 그대로 들어가던 SQL 인젝션 → 허용된 장르만 통과
+- 점수 저장 시 마지막 점수로 덮어쓰던 동작 → 장르별 최고 점수만 갱신
+- 요청마다 DB 연결을 새로 열고 닫던 방식 → 연결 풀
+- 세션 비밀키 하드코딩(`music-secret`) → 환경변수, 쿠키 HttpOnly·SameSite
+- 로그인 시 세션 id 재발급 (세션 고정 공격 방지)
+- 에러 응답을 JSON 한국어 메시지로 통일, 플레이 기록·통계 API 추가
 
 ## 참고
 

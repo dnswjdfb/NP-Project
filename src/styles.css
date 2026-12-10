@@ -1398,6 +1398,9 @@ img {
   border-color: var(--gold);
   color: var(--gold);
 }
+.scorecard__best.is-error {
+  color: #e08a8a;
+}
 .scorecard__actions {
   display: flex;
   flex-wrap: wrap;

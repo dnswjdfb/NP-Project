@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import AuthScreen from './components/AuthScreen';
 import Header from './components/Header';
 import HomeScreen from './components/HomeScreen';
@@ -10,7 +10,7 @@ import { getSession, logout } from './api/auth';
 
 // 화면 흐름: auth → home → game → result → (ranking / stats)
 export default function App() {
-  const [user, setUser] = useState(getSession);
+  const [user, setUser] = useState(undefined); // undefined = 세션 확인 중
   const [screen, setScreen] = useState('home');
   const [category, setCategory] = useState(null);
   const [difficulty, setDifficulty] = useState('easy');
@@ -40,12 +40,19 @@ export default function App() {
     [go]
   );
 
+  useEffect(() => {
+    getSession()
+      .then(setUser)
+      .catch(() => setUser(null));
+  }, []);
+
   const handleLogout = async () => {
-    await logout();
+    await logout().catch(() => {});
     setUser(null);
     setScreen('home');
   };
 
+  if (user === undefined) return <div className="boot" aria-busy="true" />;
   if (!user) return <AuthScreen onLogin={setUser} />;
 
   return (
@@ -83,7 +90,7 @@ export default function App() {
         {screen === 'stats' && <StatsScreen user={user} onPlay={() => go('home')} />}
       </main>
       <footer className="footer container">
-        노티의 음악퀴즈 · 미리듣기 음원과 앨범 커버 제공: Apple iTunes · 현재 목업 서버(브라우저 저장소)로 동작 중
+        노티의 음악퀴즈 · 미리듣기 음원과 앨범 커버 제공: Apple iTunes
       </footer>
     </div>
   );

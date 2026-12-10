@@ -20,12 +20,15 @@ function hostLine(user, s) {
 
 export default function StatsScreen({ user, onPlay }) {
   const [stats, setStats] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    getStats(user.name).then(setStats);
+    getStats()
+      .then(setStats)
+      .catch((err) => setError(err.message));
   }, [user.name]);
 
-  const [line, mood] = hostLine(user.name, stats);
+  const [line, mood] = error ? [`기록을 못 불러왔어. ${error}`, 'sad'] : hostLine(user.name, stats);
 
   return (
     <div className="container stats">

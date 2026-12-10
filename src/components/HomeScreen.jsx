@@ -37,7 +37,7 @@ export default function HomeScreen({ user, onStart }) {
   };
 
   useEffect(() => {
-    getMyScores(user.name).then(setBest);
+    getMyScores().then(setBest).catch(() => setBest({}));
   }, [user.name]);
 
   const hovered = CATEGORIES.find((c) => c.key === hover);

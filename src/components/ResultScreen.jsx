@@ -22,6 +22,7 @@ export default function ResultScreen({ user, game, onRetry, onHome, onRanking })
   const hintsUsed = results.reduce((sum, r) => sum + r.hints.length, 0);
   const comboBonus = results.reduce((sum, r) => sum + r.bonus, 0);
   const [saved, setSaved] = useState(null);
+  const [saveError, setSaveError] = useState('');
   const [line, mood] = reaction(correct);
   const once = useRef(false);
 
@@ -29,8 +30,10 @@ export default function ResultScreen({ user, game, onRetry, onHome, onRanking })
     if (once.current) return; // StrictMode 에서 두 번 실행되지 않도록
     once.current = true;
     sfx.finish(correct >= 5);
-    saveScore(user.name, category, score).then(setSaved);
-    addGame(user.name, {
+    saveScore(category, score)
+      .then(setSaved)
+      .catch((err) => setSaveError(err.message));
+    addGame({
       id,
       date: Date.now(),
       category,
@@ -40,8 +43,8 @@ export default function ResultScreen({ user, game, onRetry, onHome, onRanking })
       maxCombo,
       hintsUsed,
       tracks: results.map((r) => ({ id: r.song.id, title: r.song.title, artist: r.song.artist, correct: r.correct })),
-    });
-  }, [user.name, id, category, difficulty, score, correct, maxCombo, hintsUsed, results]);
+    }).catch(() => {}); // 기록 저장 실패는 점수 저장 안내로 충분
+  }, [id, category, difficulty, score, correct, maxCombo, hintsUsed, results]);
 
   return (
     <div className="container result" style={{ '--cat': cat.color }}>
@@ -83,6 +86,7 @@ export default function ResultScreen({ user, game, onRetry, onHome, onRanking })
                 : `최고 기록 ${saved.best}점`}
             </p>
           )}
+          {saveError && <p className="scorecard__best is-error">기록을 저장하지 못했어요 · {saveError}</p>}
           <div className="scorecard__actions">
             <button type="button" className="btn btn--primary" onClick={onRetry}>
               한 판 더

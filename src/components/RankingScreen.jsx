@@ -8,11 +8,19 @@ const TABS = [{ key: 'total', label: '종합', color: GOLD }, ...CATEGORIES];
 export default function RankingScreen({ user }) {
   const [tab, setTab] = useState('total');
   const [rows, setRows] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let alive = true;
     setRows(null);
-    getRanking(tab).then((r) => alive && setRows(r));
+    setError('');
+    getRanking(tab)
+      .then((r) => alive && setRows(r))
+      .catch((err) => {
+        if (!alive) return;
+        setError(err.message);
+        setRows([]);
+      });
     return () => {
       alive = false;
     };
@@ -20,8 +28,9 @@ export default function RankingScreen({ user }) {
 
   const current = TABS.find((t) => t.key === tab);
   const myRank = rows?.findIndex((r) => r.name === user.name) ?? -1;
-  const line =
-    rows === null
+  const line = error
+    ? `차트를 못 불러왔어. ${error}`
+    : rows === null
       ? '순위를 정리하는 중이야…'
       : myRank === 0
         ? `${user.name}, 지금 차트 1위야.`

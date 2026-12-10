@@ -1,9 +1,9 @@
-// 목업 퀴즈 API — 기존에는 브라우저에서 iTunes 검색 API를 직접 호출했습니다.
+// 퀴즈 문제 만들기 — 기존에는 브라우저에서 iTunes 검색 API를 직접 호출했습니다.
 // 지금은 iTunes에서 미리 받아둔 실제 곡 목록(src/data/songs.json)으로 문제를 만듭니다.
 // 미리듣기 음원과 앨범 커버는 Apple 서버에서 그대로 불러옵니다.
 import SONGS from '../data/songs.json';
 import { QUESTIONS_PER_GAME } from '../data/categories';
-import { delay } from './storage';
+const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 
 const shuffle = (arr) => {
   const a = [...arr];
